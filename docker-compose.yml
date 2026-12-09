@@ -1,0 +1,40 @@
+# web va worker bitta image'dan ishlaydi, faqat buyrug'i boshqa
+x-app: &app
+  build: .
+  image: hujjat-qidiruv
+  env_file:
+    - path: .env.example
+    - path: .env
+      required: false
+  volumes:
+    - media:/app/media
+  depends_on:
+    db:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hujjat}
+      POSTGRES_USER: ${POSTGRES_USER:-hujjat}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hujjat}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  web:
+    <<: *app
+    command: sh -c "python manage.py migrate && gunicorn config.wsgi -b 0.0.0.0:8000 --timeout 120"
+    ports:
+      - "${WEB_PORT:-8000}:8000"
+
+volumes:
+  pgdata: {}
+  media: {}
