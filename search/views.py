@@ -1,6 +1,7 @@
 import time
 
 from django.contrib import messages
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -30,6 +31,15 @@ def index(request):
     if "q" in request.GET and context["has_ready"]:
         context.update(run_search(context["query"]))
     return render(request, "search/index.html", context)
+
+
+# Hamma hujjatlar holati (sahifa har 3 soniyada shuni so'raydi)
+def status_json(request):
+    documents = [
+        {"id": d.id, "status": d.status, "text": d.status_text(), "pages": d.page_count}
+        for d in Document.objects.all()
+    ]
+    return JsonResponse({"documents": documents})
 
 
 # Fayl qabul qilinmasa, sababini qaytaradi; hammasi joyida bo'lsa None

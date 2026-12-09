@@ -31,7 +31,8 @@
                     <span>{{ result.document.title }}</span> · <strong>{{ result.page_number }}-sahifa</strong>
                     <span class="score {% if result.percent >= 85 %}ready{% elif result.percent >= 78 %}medium{% else %}pending{% endif %}">{{ result.percent }}%</span>
                 </header>
-                <p>{{ result.text }}</p>
+                <p>{{ result.html }}</p>
+                <a href="{{ result.document.file.url }}#page={{ result.page_number }}" target="_blank">PDF'da ochish</a>
             </article>
         {% endfor %}
     {% endif %}
@@ -71,5 +72,24 @@
         {% endif %}
     </section>
 </main>
+<script>
+// Navbatda yoki ishlanayotgan hujjat bo'lsa, har 3 soniyada holatni yangilaydi
+async function refreshStatus() {
+    if (!document.querySelector(".status.pending, .status.processing")) return;
+    try {
+        const data = await (await fetch("{% url 'status' %}")).json();
+        for (const doc of data.documents) {
+            const row = document.querySelector(`tr[data-id="${doc.id}"]`);
+            if (!row) continue;
+            row.querySelector(".status").className = `status ${doc.status}`;
+            row.querySelector(".status").textContent = doc.text;
+            row.querySelector(".pages").textContent = doc.pages || "—";
+            if (doc.status === "ready") document.querySelector("#no-ready")?.remove();
+        }
+    } catch (error) { /* server vaqtincha javob bermasa, keyingi safar qayta so'raladi */ }
+    setTimeout(refreshStatus, 3000);
+}
+refreshStatus();
+</script>
 </body>
 </html>

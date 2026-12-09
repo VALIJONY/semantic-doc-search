@@ -1,6 +1,9 @@
 import re
 import textwrap
 
+from django.utils.html import escape
+from django.utils.safestring import mark_safe
+
 # Klaviaturaga qarab turlicha yoziladigan tutuq belgilari
 APOSTROPHES = "'‘’`´ʼʻ"
 
@@ -43,3 +46,14 @@ def split_into_chunks(text, size=800, overlap=150):
     chunks.append(current)
     # 50 belgidan qisqa bo'laklar (sarlavha, sahifa raqami) shovqin hisoblanadi
     return [chunk for chunk in chunks if len(chunk) >= 50]
+
+
+# So'rov so'zlari bilan boshlanadigan so'zlarni <mark> bilan ajratadi (matn xavfsiz qilinadi)
+def highlight(text, query):
+    words = [re.escape(word) for word in re.findall(r"[\wʻʼ]{3,}", query)]
+    if not words:
+        return escape(text)
+    # re.split natijasida toq o'rindagi bo'laklar topilgan so'zlar bo'ladi
+    parts = re.split(rf"\b((?:{'|'.join(words)})[\wʻʼ]*)", text, flags=re.IGNORECASE)
+    marked = [f"<mark>{escape(part)}</mark>" if i % 2 else escape(part) for i, part in enumerate(parts)]
+    return mark_safe("".join(marked))
