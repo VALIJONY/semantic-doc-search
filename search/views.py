@@ -1,15 +1,34 @@
+import time
+
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from .models import Document
+from .searching import search
 
 MAX_FILE_SIZE = 50 * 1024 * 1024  # 50 MB
 
 
-# Bosh sahifa: yuklangan hujjatlar ro'yxati
+# Qidiruvni bajaradi va natijalar bilan birga sarflangan vaqtni qaytaradi
+def run_search(query):
+    if len(query) < 2:
+        return {"search_error": "Kamida 2 ta belgi kiriting"}
+    started = time.perf_counter()
+    results = search(query)
+    return {"results": results, "seconds": f"{time.perf_counter() - started:.2f}"}
+
+
+# Bosh sahifa: hujjatlar ro'yxati, ?q= bo'lsa qidiruv natijalari ham
 def index(request):
-    context = {"documents": Document.objects.order_by("-created_at")}
+    documents = Document.objects.order_by("-created_at")
+    context = {
+        "documents": documents,
+        "has_ready": documents.filter(status="ready").exists(),
+        "query": request.GET.get("q", "").strip(),
+    }
+    if "q" in request.GET and context["has_ready"]:
+        context.update(run_search(context["query"]))
     return render(request, "search/index.html", context)
 
 

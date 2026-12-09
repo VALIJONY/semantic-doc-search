@@ -2,6 +2,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, TestCase
 
 from .models import Document
+from .searching import to_percent
 from .text_utils import normalize_text, split_into_chunks
 
 
@@ -36,6 +37,12 @@ class SplitIntoChunksTests(SimpleTestCase):
     # Qisqa shovqin tashlab yuboriladi
     def test_short_noise_dropped(self):
         self.assertEqual(split_into_chunks("12-bet"), [])
+
+
+class PercentTests(SimpleTestCase):
+    # Masofa 0.2 bo'lsa o'xshashlik 80.0%
+    def test_to_percent(self):
+        self.assertEqual(to_percent(0.2), 80.0)
 
 
 class ViewTests(TestCase):

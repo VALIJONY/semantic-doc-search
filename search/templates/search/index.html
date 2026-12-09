@@ -14,6 +14,28 @@
         <p class="message {{ message.tags }}">{{ message }}</p>
     {% endfor %}
 
+    {% if not has_ready %}
+        <p id="no-ready" class="muted center">Qidirish uchun avval PDF yuklang</p>
+    {% endif %}
+    <form class="search" method="get" action="{% url 'index' %}">
+        <input type="search" name="q" value="{{ query }}" placeholder="Masalan: ish haqi qanday hisoblanadi" autofocus>
+        <button type="submit">Qidirish</button>
+    </form>
+    {% if search_error %}<p class="message error">{{ search_error }}</p>{% endif %}
+
+    {% if seconds %}
+        <p class="muted">{{ results|length }} ta natija · {{ seconds }} soniyada topildi</p>
+        {% for result in results %}
+            <article>
+                <header>
+                    <span>{{ result.document.title }}</span> · <strong>{{ result.page_number }}-sahifa</strong>
+                    <span class="score {% if result.percent >= 85 %}ready{% elif result.percent >= 78 %}medium{% else %}pending{% endif %}">{{ result.percent }}%</span>
+                </header>
+                <p>{{ result.text }}</p>
+            </article>
+        {% endfor %}
+    {% endif %}
+
     <section>
         <h2>Hujjatlar</h2>
         <form class="upload" method="post" action="{% url 'upload' %}" enctype="multipart/form-data">
