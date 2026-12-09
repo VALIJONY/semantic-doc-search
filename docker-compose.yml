@@ -1,6 +1,9 @@
 # web va worker bitta image'dan ishlaydi, faqat buyrug'i boshqa
 x-app: &app
-  build: .
+  build:
+    context: .
+    args:
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-intfloat/multilingual-e5-base}
   image: hujjat-qidiruv
   env_file:
     - path: .env.example
