@@ -1,0 +1,36 @@
+from django.test import SimpleTestCase
+
+from .text_utils import normalize_text, split_into_chunks
+
+
+class NormalizeTextTests(SimpleTestCase):
+    # Tutuq belgisi qanday yozilsa ham natija bir xil bo'lishi kerak
+    def test_apostrophes_give_same_result(self):
+        for variant in ["o'zbek", "o‘zbek", "o`zbek", "o’zbek", "oʻzbek"]:
+            self.assertEqual(normalize_text(variant), "oʻzbek")
+
+    # o va g dan keyin bo'lmagan belgi tutuq belgisiga aylanadi
+    def test_tutuq_belgisi(self):
+        self.assertEqual(normalize_text("ma'no"), "maʼno")
+
+    # Bo'lingan so'z birlashadi, ortiqcha bo'shliqlar yo'qoladi
+    def test_hyphen_and_spaces(self):
+        self.assertEqual(normalize_text("hisob-\nlash   tartibi\n\n"), "hisoblash tartibi")
+
+
+class SplitIntoChunksTests(SimpleTestCase):
+    # Uzun matn bir nechta, hajmi cheklangan bo'laklarga bo'linadi
+    def test_long_text(self):
+        text = "Xodimning maoshi har oy hisoblanadi va toʻlanadi. " * 60
+        chunks = split_into_chunks(text.strip())
+        self.assertGreater(len(chunks), 3)
+        self.assertTrue(all(len(chunk) <= 900 for chunk in chunks))
+
+    # Nuqtasiz juda uzun matn ham bo'laklanadi
+    def test_text_without_sentences(self):
+        chunks = split_into_chunks("jadval " * 500)
+        self.assertTrue(all(len(chunk) <= 900 for chunk in chunks))
+
+    # Qisqa shovqin tashlab yuboriladi
+    def test_short_noise_dropped(self):
+        self.assertEqual(split_into_chunks("12-bet"), [])
