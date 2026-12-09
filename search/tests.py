@@ -1,5 +1,7 @@
-from django.test import SimpleTestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import SimpleTestCase, TestCase
 
+from .models import Document
 from .text_utils import normalize_text, split_into_chunks
 
 
@@ -34,3 +36,16 @@ class SplitIntoChunksTests(SimpleTestCase):
     # Qisqa shovqin tashlab yuboriladi
     def test_short_noise_dropped(self):
         self.assertEqual(split_into_chunks("12-bet"), [])
+
+
+class ViewTests(TestCase):
+    # Bosh sahifa ochiladi
+    def test_index(self):
+        self.assertEqual(self.client.get("/").status_code, 200)
+
+    # PDF bo'lmagan fayl bazaga yozilmaydi
+    def test_non_pdf_rejected(self):
+        file = SimpleUploadedFile("hisobot.txt", b"matn")
+        response = self.client.post("/upload/", {"files": file}, follow=True)
+        self.assertContains(response, "faqat PDF")
+        self.assertEqual(Document.objects.count(), 0)

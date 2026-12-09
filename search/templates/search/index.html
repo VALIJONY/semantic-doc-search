@@ -1,0 +1,53 @@
+{% load static %}<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hujjatlar ichidan ma'no bo'yicha qidiruv</title>
+    <link rel="stylesheet" href="{% static 'search/style.css' %}">
+</head>
+<body>
+<main>
+    <h1>Hujjatlar ichidan ma'no bo'yicha qidiruv</h1>
+
+    {% for message in messages %}
+        <p class="message {{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+
+    <section>
+        <h2>Hujjatlar</h2>
+        <form class="upload" method="post" action="{% url 'upload' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="file" name="files" accept=".pdf" multiple required>
+            <button type="submit">Yuklash</button>
+        </form>
+
+        {% if documents %}
+        <table>
+            <thead>
+                <tr><th>Fayl nomi</th><th>Sahifalar</th><th>Holat</th><th></th></tr>
+            </thead>
+            <tbody>
+            {% for document in documents %}
+                <tr data-id="{{ document.id }}">
+                    <td>{{ document.title }}</td>
+                    <td class="pages">{{ document.page_count|default:"—" }}</td>
+                    <td><span class="status {{ document.status }}">{{ document.status_text }}</span></td>
+                    <td>
+                        <form method="post" action="{% url 'delete' document.id %}"
+                              onsubmit="return confirm(&quot;Faylni o'chirasizmi?&quot;)">
+                            {% csrf_token %}
+                            <button type="submit" class="delete">O'chirish</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p class="muted">Hali hujjat yuklanmagan.</p>
+        {% endif %}
+    </section>
+</main>
+</body>
+</html>
