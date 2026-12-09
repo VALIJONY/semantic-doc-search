@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from pgvector.django import VectorField
 
@@ -32,4 +33,4 @@ class Chunk(models.Model):
     document = models.ForeignKey(Document, on_delete=models.CASCADE, related_name="chunks")
     page_number = models.IntegerField()  # 1 dan boshlanadi
     text = models.TextField()  # ko'rsatiladigan matn
-    embedding = VectorField(dimensions=768)
+    embedding = VectorField(dimensions=settings.EMBEDDING_DIMENSIONS)
