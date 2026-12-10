@@ -5,7 +5,7 @@ Natijada fayl nomi, sahifa raqami, matn parchasi va o'xshashlik foizi chiqadi. H
 
 ## Ishga tushirish
 
-Faqat **Docker** va **Docker Compose** kerak. Diskda kamida 8 GB bo'sh joy bo'lsin.
+Faqat **Docker** va **Docker Compose** kerak. Diskda kamida 12 GB, xotirada 8 GB bo'sh joy tavsiya etiladi.
 
 ```sh
 git clone <repo> && cd <repo-papkasi>
@@ -14,7 +14,7 @@ git clone <repo> && cd <repo-papkasi>
 
 Keyin brauzerda `http://localhost:8000` ni oching. 8000-port band bo'lsa, `.env` dagi `WEB_PORT` ni o'zgartiring.
 
-- Birinchi build taxminan 10 daqiqa oladi: kutubxonalar va model yuklanadi. Internet faqat shu vaqtda kerak.
+- Birinchi build 10–20 daqiqa oladi: kutubxonalar va model yuklanadi. Internet faqat shu vaqtda kerak.
 - Image allaqachon bor bo'lsa, `docker compose up -d --no-build` soniyalarda ishga tushiradi.
 - Qayta-qayta build qilish diskda kesh yig'adi. Tozalash: `docker builder prune`.
 - Testlar: `docker compose exec web python manage.py test`
@@ -39,7 +39,7 @@ Qidiruvda so'rov ham vektorga aylantiriladi va pgvector kosinus masofa bo'yicha 
 ## Tanlangan yondashuv va nima uchun
 
 - **Semantik qidiruv (embedding):** oddiy so'z qidiruvi faqat aynan shu so'zni topadi. Embedding "olov chiqsa" so'roviga "Yong'in sodir bo'lganda" sahifasini topa oladi.
-- **`intfloat/multilingual-e5-base`:** o'zbek tilini tushunadi, bepul, lokal, CPU'da ishlaydi. Zaif tomoni "Sinov natijalari" da ko'rsatilgan.
+- **`BAAI/bge-m3`:** ko'p tilli, o'zbek tilini tushunadi, bepul, lokal, CPU'da ishlaydi. `multilingual-e5-base` dan og'irroq, lekin o'zbekcha so'rovlarda ancha aniqroq (pastdagi taqqoslashga qarang).
 - **pgvector:** vektor va oddiy ma'lumot bitta bazada, alohida vektor baza kerak emas.
 - **Sahifa bo'yicha bo'laklash + overlap:** sahifa raqami doim aniq bo'ladi, bo'laklar ustma-ust tushgani uchun gap ma'nosi uzilmaydi.
 - **Normalizatsiya:** `o'`, `o‘`, `` o` `` va `oʻ` bitta ko'rinishga keltiriladi, shunda hujjat va so'rov bir xil yoziladi.
@@ -50,9 +50,9 @@ Qidiruvda so'rov ham vektorga aylantiriladi va pgvector kosinus masofa bo'yicha 
 
 `foiz = (1 − kosinus masofa) × 100`
 
-Bu mutlaq "to'g'rilik" emas. e5 modelida bog'liq bo'lmagan matnlar ham 70–80% chiqadi.
-Sinovda to'g'ri natijalar ko'pincha 79–83% oralig'ida bo'ldi, noto'g'rilari ham shunga yaqin.
-Foizni faqat bitta so'rov natijalarini o'zaro solishtirish uchun ishlating.
+Bu mutlaq "to'g'rilik" emas. Sinovda to'g'ri natijalar 50–67%, mavzuga aloqasiz so'rovlarning eng yuqori
+natijasi 29–47% chiqdi. Belgi rangi: 60% dan yuqori yashil, 50–60% sariq, qolgani kulrang.
+Chegaralar shu kichik sinovdan olingan, boshqa model yoki hujjatlarda qayta sozlash kerak bo'lishi mumkin.
 
 ## Sinov natijalari
 
@@ -63,11 +63,11 @@ Bular sinov uchun **o'ylab topilgan** qisqa hujjatlar (jami 20 sahifa), haqiqiy 
 
 | # | So'rov | Top natija | Foiz | To'g'rimi |
 |---|---|---|---|---|
-| 1 | ish haqi qanday hisoblanadi | xizmat_safari, 3-sahifa | 81.7 | **Yo'q.** Kerakli sahifa (mehnat_haqi_nizomi, 1) 8-o'rinda |
-| 2 | olov chiqsa nima qilish kerak | yongin_xavfsizligi, 1-sahifa | 81.7 | Ha, sinonim (olov → yong'in, alanga) |
-| 3 | tunda ishlaganga qo'shimcha pul beriladimi | mehnat_haqi_nizomi, 2-sahifa | 81.2 | Ha, sinonim (tunda, pul → tungi smena, haq) |
-| 4 | shubhali elektron xat kelsa nima qilaman | axborot_xavfsizligi, 3-sahifa | 79.4 | Ha |
-| 5 | tushlik soat nechada | ichki_tartib_qoidalari, 1-sahifa | 82.8 | Ha |
+| 1 | ish haqi qanday hisoblanadi | mehnat_haqi_nizomi, 1-sahifa | 60.8 | Ha, sinonim (ish haqi → maosh) |
+| 2 | olov chiqsa nima qilish kerak | yongin_xavfsizligi, 1-sahifa | 65.0 | Ha, sinonim (olov → yong'in, alanga) |
+| 3 | tunda ishlaganga qo'shimcha pul beriladimi | mehnat_haqi_nizomi, 2-sahifa | 67.3 | Ha, sinonim (tunda → tungi smena) |
+| 4 | shubhali elektron xat kelsa nima qilaman | axborot_xavfsizligi, 3-sahifa | 57.3 | Ha |
+| 5 | tushlik soat nechada | ichki_tartib_qoidalari, 1-sahifa | 50.8 | Ha |
 
 ![1](docs/screenshots/1.png)
 ![2](docs/screenshots/2.png)
@@ -81,18 +81,18 @@ Bular sinov uchun **o'ylab topilgan** qisqa hujjatlar (jami 20 sahifa), haqiqiy 
 
 | Model | To'g'ri sahifa 1-o'rinda | Birinchi uchlikda |
 |---|---|---|
-| `multilingual-e5-base` (hozirgi) | 4/10 | 6/10 |
-| `BAAI/bge-m3` | 8/10 | 10/10 |
+| `multilingual-e5-base` | 4/10 | 6/10 |
+| `BAAI/bge-m3` (hozirgi) | 8/10 | 10/10 |
 
-`bge-m3` Ollama orqali alohida o'lchangan, ilova ichida hali sinalmagan.
+Shu sababli SDD'dagi boshlang'ich `e5-base` o'rniga `bge-m3` tanlandi.
 
 ### Modelni almashtirish
 
-`.env` ga yozing:
+`.env` ga yozing (masalan, yengilroq model uchun):
 
 ```
-EMBEDDING_MODEL=BAAI/bge-m3
-EMBEDDING_DIMENSIONS=1024
+EMBEDDING_MODEL=intfloat/multilingual-e5-base
+EMBEDDING_DIMENSIONS=768
 ```
 
 Vektor o'lchami o'zgargani uchun baza qaytadan yaratiladi. **Yuklangan hujjatlar o'chadi**, ularni qayta yuklaysiz:
@@ -105,7 +105,8 @@ docker volume rm <loyiha>_pgdata <loyiha>_media
 
 ## Cheklovlar va yaxshilash yo'llari
 
-- `e5-base` o'zbekcha sinonimlarda ba'zan adashadi → `bge-m3` ga o'tish yoki reranker (cross-encoder) qo'shish.
+- Yaqin mavzudagi sahifalar o'rin almashishi mumkin → reranker (cross-encoder) qo'shish.
+- `bge-m3` og'ir: `web` va `worker` har biri modelni xotiraga alohida yuklaydi.
 - Kirill alifbosidagi hujjat va lotincha so'rov: model qisman tushunadi → transliteratsiya.
 - Juda qisqa so'rovlar (1 so'z) kuchsizroq → gibrid qidiruv (PostgreSQL full-text + vektor).
 - Jadval va formulalar matni buzilib chiqadi.

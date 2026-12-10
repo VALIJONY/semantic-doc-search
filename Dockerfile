@@ -16,8 +16,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Model build vaqtida yuklanadi. Faqat kerakli fayllar ko'chiriladi,
 # shunda boshqa kod o'zgarsa model qaytadan yuklanmaydi
-ARG EMBEDDING_MODEL=intfloat/multilingual-e5-base
-ENV EMBEDDING_MODEL=$EMBEDDING_MODEL
+ARG EMBEDDING_MODEL=BAAI/bge-m3
+ENV EMBEDDING_MODEL=$EMBEDDING_MODEL DISABLE_SAFETENSORS_CONVERSION=1
 COPY manage.py ./
 COPY config config
 COPY search/__init__.py search/apps.py search/models.py search/embeddings.py search/

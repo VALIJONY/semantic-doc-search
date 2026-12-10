@@ -29,7 +29,7 @@
             <article>
                 <header>
                     <span>{{ result.document.title }}</span> · <strong>{{ result.page_number }}-sahifa</strong>
-                    <span class="score {% if result.percent >= 85 %}ready{% elif result.percent >= 78 %}medium{% else %}pending{% endif %}">{{ result.percent }}%</span>
+                    <span class="score {% if result.percent >= 60 %}ready{% elif result.percent >= 50 %}medium{% else %}pending{% endif %}">{{ result.percent }}%</span>
                 </header>
                 <p>{{ result.html }}</p>
                 <a href="{{ result.document.file.url }}#page={{ result.page_number }}" target="_blank">PDF'da ochish</a>

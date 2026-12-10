@@ -3,7 +3,7 @@ x-app: &app
   build:
     context: .
     args:
-      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-intfloat/multilingual-e5-base}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-m3}
   image: hujjat-qidiruv
   env_file:
     - path: .env.example
