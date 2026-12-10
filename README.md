@@ -85,7 +85,7 @@ Bular sinov uchun **o'ylab topilgan** qisqa hujjatlar (jami 20 sahifa), haqiqiy 
 | `multilingual-e5-base` | 4/10 | 6/10 |
 | `BAAI/bge-m3` (hozirgi) | 8/10 | 10/10 |
 
-Shu sababli SDD'dagi boshlang'ich `e5-base` o'rniga `bge-m3` tanlandi.
+Shu sababli `e5-base` o'rniga `bge-m3` tanlandi.
 
 ### Modelni almashtirish
 
