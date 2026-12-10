@@ -8,11 +8,12 @@ Natijada fayl nomi, sahifa raqami, matn parchasi va o'xshashlik foizi chiqadi. H
 Faqat **Docker** va **Docker Compose** kerak. Diskda kamida 12 GB, xotirada 8 GB bo'sh joy tavsiya etiladi.
 
 ```sh
-git clone <repo> && cd <repo-papkasi>
-./start.sh
+git clone https://github.com/VALIJONY/semantic-doc-search.git
+cd semantic-doc-search
+docker compose up -d --build
 ```
 
-Keyin brauzerda `http://localhost:8000` ni oching. 8000-port band bo'lsa, `.env` dagi `WEB_PORT` ni o'zgartiring.
+Keyin brauzerda `http://localhost:8000` ni oching. Sozlash shart emas. 8000-port band bo'lsa, `cp .env.example .env` qilib, `.env` dagi `WEB_PORT` ni o'zgartiring.
 
 - Birinchi build 10–20 daqiqa oladi: kutubxonalar va model yuklanadi. Internet faqat shu vaqtda kerak.
 - Image allaqachon bor bo'lsa, `docker compose up -d --no-build` soniyalarda ishga tushiradi.
@@ -98,9 +99,8 @@ EMBEDDING_DIMENSIONS=768
 Vektor o'lchami o'zgargani uchun baza qaytadan yaratiladi. **Yuklangan hujjatlar o'chadi**, ularni qayta yuklaysiz:
 
 ```sh
-docker compose down
-docker volume rm <loyiha>_pgdata <loyiha>_media
-./start.sh
+docker compose down -v
+docker compose up -d --build
 ```
 
 ## Cheklovlar va yaxshilash yo'llari
@@ -128,5 +128,5 @@ search/
   views.py           sahifa, yuklash, o'chirish, holat
   management/commands/   run_worker, download_model
 docs/                namuna PDF'lar va skrinshotlar
-Dockerfile, docker-compose.yml, start.sh
+Dockerfile, docker-compose.yml
 ```
